@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"taskify/internal/handler"
+	"taskify/internal/middleware"
 	"taskify/internal/usecase"
 	"taskify/repository"
 )
@@ -19,13 +20,20 @@ func main() {
 
 	// Handlers
 	userHandlers := handler.NewUserHandler(userUseCases)
+	taskHandlers := handler.NewTaskHandler()
 
 	// Multiplexador ou router - Servidor HTTP
 	router := http.NewServeMux()
 
+	// Middlewares
+	authMiddleware := middleware.NewAuthMiddleware(userInMemoryRepository)
+
 	// Rotas públicas - não requer autenticação
 	router.HandleFunc("POST /users", userHandlers.CreateUser)
 	router.HandleFunc("POST /login", userHandlers.Login)
+
+	// Rotas autenticadas
+	router.HandleFunc("GET /tasks", authMiddleware.VerifyAuthentication(taskHandlers.ListTasks))
 
 	port := ":8080"
 	fmt.Printf("Servidor rodando na porta %s\n", port)

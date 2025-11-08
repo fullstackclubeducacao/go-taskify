@@ -2,7 +2,6 @@ package handler
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"taskify/internal/helpers"
 	"taskify/internal/usecase"
@@ -33,14 +32,12 @@ type CreateUserResponse struct {
 func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 	var requestBody CreateUserRequest
 	if err := json.NewDecoder(r.Body).Decode(&requestBody); err != nil {
-		fmt.Println(err)
-		w.WriteHeader(http.StatusBadRequest)
+		helpers.RespondWithError(w, http.StatusBadRequest, "dados inválidos")
 		return
 	}
 	createdUser, err := h.userUseCase.CreateUser(requestBody.Email, requestBody.Password)
 	if err != nil {
-		fmt.Println(err)
-		w.WriteHeader(http.StatusInternalServerError)
+		helpers.RespondWithError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 
@@ -67,14 +64,12 @@ type LoginResponse struct {
 func (h *UserHandler) Login(w http.ResponseWriter, r *http.Request) {
 	var requestBody LoginRequest
 	if err := json.NewDecoder(r.Body).Decode(&requestBody); err != nil {
-		fmt.Println(err)
-		w.WriteHeader(http.StatusBadRequest)
+		helpers.RespondWithError(w, http.StatusBadRequest, "dados inválidos")
 		return
 	}
 	authenticatedUser, err := h.userUseCase.Login(requestBody.Email, requestBody.Password)
 	if err != nil {
-		fmt.Println(err)
-		w.WriteHeader(http.StatusInternalServerError)
+		helpers.RespondWithError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	responseBody := LoginResponse{

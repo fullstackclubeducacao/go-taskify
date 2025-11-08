@@ -43,3 +43,10 @@ func (r *UserRepositoryInMemory) GetByEmail(email string) (*domain.User, error) 
 	}
 	return nil, apperrors.ErrUserNotFound
 }
+
+func (r *UserRepositoryInMemory) GetByID(id string) (*domain.User, error) {
+	if _, ok := r.users[id]; !ok {
+		return nil, apperrors.ErrUserNotFound
+	}
+	return r.users[id], nil
+}
