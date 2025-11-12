@@ -33,11 +33,19 @@ func main() {
 	// Rotas públicas - não requer autenticação
 	router.HandleFunc("POST /users", userHandlers.CreateUser)
 	router.HandleFunc("POST /login", userHandlers.Login)
+	// Rota de health check
+	router.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("OK"))
+	})
 
 	// Rotas autenticadas
 	router.HandleFunc("POST /tasks", authMiddleware.VerifyAuthentication(taskHandlers.CreateTask))
 	router.HandleFunc("GET /tasks", authMiddleware.VerifyAuthentication(taskHandlers.ListTasks))
 	router.HandleFunc("PUT /tasks/{id}", authMiddleware.VerifyAuthentication(taskHandlers.UpdateTask))
+	router.HandleFunc("PATCH /tasks/{id}/complete", authMiddleware.VerifyAuthentication(taskHandlers.MarkTaskAsCompleted))
+	router.HandleFunc("PATCH /tasks/{id}/incomplete", authMiddleware.VerifyAuthentication(taskHandlers.MarkTaskAsIncomplete))
+	router.HandleFunc("DELETE /tasks/{id}", authMiddleware.VerifyAuthentication(taskHandlers.DeleteTask))
 
 	port := ":8080"
 	fmt.Printf("Servidor rodando na porta %s\n", port)

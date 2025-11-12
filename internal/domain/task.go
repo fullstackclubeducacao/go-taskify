@@ -11,6 +11,7 @@ type TaskRepository interface {
 	Create(task *Task) error
 	GetByID(id string) (*Task, error)
 	Update(task *Task) error
+	Delete(id string) error
 }
 
 // Task é um tipo que representa uma tarefa

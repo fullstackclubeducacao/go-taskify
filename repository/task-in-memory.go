@@ -45,3 +45,11 @@ func (r *TaskRepositoryInMemory) Update(task *domain.Task) error {
 	r.tasks[task.ID] = task
 	return nil
 }
+
+func (r *TaskRepositoryInMemory) Delete(id string) error {
+	if _, ok := r.tasks[id]; !ok {
+		return apperrors.ErrTaskNotFound
+	}
+	delete(r.tasks, id)
+	return nil
+}

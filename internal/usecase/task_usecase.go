@@ -54,3 +54,49 @@ func (uc *TaskUseCase) UpdateTitle(userID, taskID, newTitle string) (*domain.Tas
 	}
 	return task, nil
 }
+
+func (uc *TaskUseCase) MarkAsCompleted(userID, taskID string) (*domain.Task, error) {
+	task, err := uc.taskRepository.GetByID(taskID)
+	if err != nil {
+		return nil, err
+	}
+	// Verifica se a tarefa pertence ao usuário
+	if task.UserID != userID {
+		return nil, errors.ErrTaskNotOwnedByUser
+	}
+
+	task.MarkAsCompleted()
+	if err = uc.taskRepository.Update(task); err != nil {
+		return nil, err
+	}
+	return task, nil
+}
+
+func (uc *TaskUseCase) MarkAsIncomplete(userID, taskID string) (*domain.Task, error) {
+	task, err := uc.taskRepository.GetByID(taskID)
+	if err != nil {
+		return nil, err
+	}
+	// Verifica se a tarefa pertence ao usuário
+	if task.UserID != userID {
+		return nil, errors.ErrTaskNotOwnedByUser
+	}
+
+	task.MarkAsIncomplete()
+	if err = uc.taskRepository.Update(task); err != nil {
+		return nil, err
+	}
+	return task, nil
+}
+
+func (uc *TaskUseCase) Delete(userID, taskID string) error {
+	task, err := uc.taskRepository.GetByID(taskID)
+	if err != nil {
+		return err
+	}
+	// Verifica se a tarefa pertence ao usuário
+	if task.UserID != userID {
+		return errors.ErrTaskNotOwnedByUser
+	}
+	return uc.taskRepository.Delete(taskID)
+}

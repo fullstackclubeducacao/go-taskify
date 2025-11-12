@@ -115,3 +115,49 @@ func (h *TaskHandler) UpdateTask(w http.ResponseWriter, r *http.Request) {
 
 	helpers.RespondWithJSON(w, http.StatusOK, fromTaskToResponse(updatedTask))
 }
+
+func (h *TaskHandler) MarkTaskAsCompleted(w http.ResponseWriter, r *http.Request) {
+	userID, err := middleware.GetUserIDFromContext(r.Context())
+	if err != nil {
+		helpers.RespondWithError(w, http.StatusUnauthorized, err.Error())
+		return
+	}
+	taskID := r.PathValue("id")
+
+	task, err := h.taskUseCase.MarkAsCompleted(userID, taskID)
+	if err != nil {
+		helpers.RespondWithError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	helpers.RespondWithJSON(w, http.StatusOK, fromTaskToResponse(task))
+}
+
+func (h *TaskHandler) MarkTaskAsIncomplete(w http.ResponseWriter, r *http.Request) {
+	userID, err := middleware.GetUserIDFromContext(r.Context())
+	if err != nil {
+		helpers.RespondWithError(w, http.StatusUnauthorized, err.Error())
+		return
+	}
+	taskID := r.PathValue("id")
+
+	task, err := h.taskUseCase.MarkAsIncomplete(userID, taskID)
+	if err != nil {
+		helpers.RespondWithError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	helpers.RespondWithJSON(w, http.StatusOK, fromTaskToResponse(task))
+}
+
+func (h *TaskHandler) DeleteTask(w http.ResponseWriter, r *http.Request) {
+	userID, err := middleware.GetUserIDFromContext(r.Context())
+	if err != nil {
+		helpers.RespondWithError(w, http.StatusUnauthorized, err.Error())
+		return
+	}
+	taskID := r.PathValue("id")
+	if err := h.taskUseCase.Delete(userID, taskID); err != nil {
+		helpers.RespondWithError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
