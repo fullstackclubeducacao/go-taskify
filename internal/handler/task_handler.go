@@ -1,10 +1,13 @@
 package handler
 
 import (
+	"encoding/json"
 	"net/http"
+	"taskify/internal/domain"
 	"taskify/internal/helpers"
 	"taskify/internal/middleware"
 	"taskify/internal/usecase"
+	"time"
 )
 
 type TaskHandler struct {
@@ -34,21 +37,51 @@ func (h *TaskHandler) ListTasks(w http.ResponseWriter, r *http.Request) {
 		helpers.RespondWithError(w, http.StatusUnauthorized, err.Error())
 		return
 	}
-	var tasks []*TaskResponse
+	tasks := []*TaskResponse{}
 	userTasks, err := h.taskUseCase.ListAll(userID)
 	if err != nil {
 		helpers.RespondWithError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	for _, t := range userTasks {
-		tasks = append(tasks, &TaskResponse{
-			ID:          t.ID,
-			UserID:      t.UserID,
-			Title:       t.Title,
-			IsCompleted: t.IsCompleted,
-			CreatedAt:   t.CreatedAt.String(),
-			UpdatedAt:   t.UpdatedAt.String(),
-		})
+		tasks = append(tasks, fromTaskToResponse(t))
 	}
 	helpers.RespondWithJSON(w, http.StatusOK, tasks)
+}
+
+type CreateTaskRequest struct {
+	Title string `json:"title"`
+}
+
+func (h *TaskHandler) CreateTask(w http.ResponseWriter, r *http.Request) {
+	userID, err := middleware.GetUserIDFromContext(r.Context())
+	if err != nil {
+		helpers.RespondWithError(w, http.StatusUnauthorized, err.Error())
+		return
+	}
+
+	//Corpo da requisição
+	var req CreateTaskRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		helpers.RespondWithError(w, http.StatusBadRequest, "Dados inválidos")
+		return
+	}
+
+	createdTask, err := h.taskUseCase.Create(userID, req.Title)
+	if err != nil {
+		helpers.RespondWithError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	helpers.RespondWithJSON(w, http.StatusCreated, fromTaskToResponse(createdTask))
+}
+
+func fromTaskToResponse(t *domain.Task) *TaskResponse {
+	return &TaskResponse{
+		ID:          t.ID,
+		UserID:      t.UserID,
+		Title:       t.Title,
+		IsCompleted: t.IsCompleted,
+		CreatedAt:   t.CreatedAt.Format(time.RFC3339),
+		UpdatedAt:   t.UpdatedAt.Format(time.RFC3339),
+	}
 }

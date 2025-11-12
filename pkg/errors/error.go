@@ -3,7 +3,7 @@ package errors
 import "errors"
 
 var (
-	// User erros
+	// User errors
 	ErrEmptyEmail         = errors.New("e-mail é obrigatório")
 	ErrEmptyPassword      = errors.New("senha é obrigatório")
 	ErrInvalidCredentials = errors.New("usuário e/ou senha inválidos")
@@ -13,4 +13,7 @@ var (
 	//Auth errors
 	ErrInvalidAuthorization = errors.New("token não informado")
 	ErrInvalidToken         = errors.New("token inválido")
+
+	//Task errors
+	ErrTaskTitleRequired = errors.New("o título da tarefa é obrigatório")
 )

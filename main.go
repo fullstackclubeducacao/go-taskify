@@ -35,6 +35,7 @@ func main() {
 	router.HandleFunc("POST /login", userHandlers.Login)
 
 	// Rotas autenticadas
+	router.HandleFunc("POST /tasks", authMiddleware.VerifyAuthentication(taskHandlers.CreateTask))
 	router.HandleFunc("GET /tasks", authMiddleware.VerifyAuthentication(taskHandlers.ListTasks))
 
 	port := ":8080"
