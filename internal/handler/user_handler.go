@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"taskify/internal/helpers"
 	"taskify/internal/usecase"
+	"taskify/pkg/errors"
 )
 
 type UserHandler struct {
@@ -32,7 +33,7 @@ type CreateUserResponse struct {
 func (h *UserHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 	var requestBody CreateUserRequest
 	if err := json.NewDecoder(r.Body).Decode(&requestBody); err != nil {
-		helpers.RespondWithError(w, http.StatusBadRequest, "dados inválidos")
+		helpers.RespondWithError(w, http.StatusBadRequest, errors.ErrInvalidData.Error())
 		return
 	}
 	createdUser, err := h.userUseCase.CreateUser(requestBody.Email, requestBody.Password)
@@ -64,7 +65,7 @@ type LoginResponse struct {
 func (h *UserHandler) Login(w http.ResponseWriter, r *http.Request) {
 	var requestBody LoginRequest
 	if err := json.NewDecoder(r.Body).Decode(&requestBody); err != nil {
-		helpers.RespondWithError(w, http.StatusBadRequest, "dados inválidos")
+		helpers.RespondWithError(w, http.StatusBadRequest, errors.ErrInvalidData.Error())
 		return
 	}
 	authenticatedUser, err := h.userUseCase.Login(requestBody.Email, requestBody.Password)

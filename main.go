@@ -37,6 +37,7 @@ func main() {
 	// Rotas autenticadas
 	router.HandleFunc("POST /tasks", authMiddleware.VerifyAuthentication(taskHandlers.CreateTask))
 	router.HandleFunc("GET /tasks", authMiddleware.VerifyAuthentication(taskHandlers.ListTasks))
+	router.HandleFunc("PUT /tasks/{id}", authMiddleware.VerifyAuthentication(taskHandlers.UpdateTask))
 
 	port := ":8080"
 	fmt.Printf("Servidor rodando na porta %s\n", port)

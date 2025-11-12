@@ -9,6 +9,8 @@ import (
 type TaskRepository interface {
 	GetAll(userID string) ([]*Task, error)
 	Create(task *Task) error
+	GetByID(id string) (*Task, error)
+	Update(task *Task) error
 }
 
 // Task é um tipo que representa uma tarefa

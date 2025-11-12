@@ -7,6 +7,7 @@ import (
 	"taskify/internal/helpers"
 	"taskify/internal/middleware"
 	"taskify/internal/usecase"
+	"taskify/pkg/errors"
 	"time"
 )
 
@@ -63,7 +64,7 @@ func (h *TaskHandler) CreateTask(w http.ResponseWriter, r *http.Request) {
 	//Corpo da requisição
 	var req CreateTaskRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		helpers.RespondWithError(w, http.StatusBadRequest, "Dados inválidos")
+		helpers.RespondWithError(w, http.StatusBadRequest, errors.ErrInvalidData.Error())
 		return
 	}
 
@@ -84,4 +85,33 @@ func fromTaskToResponse(t *domain.Task) *TaskResponse {
 		CreatedAt:   t.CreatedAt.Format(time.RFC3339),
 		UpdatedAt:   t.UpdatedAt.Format(time.RFC3339),
 	}
+}
+
+type UpdateTaskRequest struct {
+	Title string `json:"title"`
+}
+
+func (h *TaskHandler) UpdateTask(w http.ResponseWriter, r *http.Request) {
+	userID, err := middleware.GetUserIDFromContext(r.Context())
+	if err != nil {
+		helpers.RespondWithError(w, http.StatusUnauthorized, err.Error())
+		return
+	}
+
+	taskID := r.PathValue("id")
+
+	//Corpo da requisição
+	var req UpdateTaskRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		helpers.RespondWithError(w, http.StatusBadRequest, errors.ErrInvalidData.Error())
+		return
+	}
+
+	updatedTask, err := h.taskUseCase.UpdateTitle(userID, taskID, req.Title)
+	if err != nil {
+		helpers.RespondWithError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	helpers.RespondWithJSON(w, http.StatusOK, fromTaskToResponse(updatedTask))
 }

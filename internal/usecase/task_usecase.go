@@ -33,3 +33,24 @@ func (uc *TaskUseCase) Create(userID, title string) (*domain.Task, error) {
 
 	return createdTask, nil
 }
+
+func (uc *TaskUseCase) UpdateTitle(userID, taskID, newTitle string) (*domain.Task, error) {
+	if newTitle == "" {
+		return nil, errors.ErrTaskTitleRequired
+	}
+
+	task, err := uc.taskRepository.GetByID(taskID)
+	if err != nil {
+		return nil, err
+	}
+
+	if task.UserID != userID {
+		return nil, errors.ErrTaskNotOwnedByUser
+	}
+
+	task.UpdateTitle(newTitle)
+	if err = uc.taskRepository.Update(task); err != nil {
+		return nil, err
+	}
+	return task, nil
+}
