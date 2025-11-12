@@ -44,3 +44,11 @@ func (m *AuthMiddleware) VerifyAuthentication(next http.HandlerFunc) http.Handle
 		next(w, r.WithContext(ctx))
 	}
 }
+
+func GetUserIDFromContext(ctx context.Context) (string, error) {
+	userID, ok := ctx.Value(UserIDContextKey).(string)
+	if !ok {
+		return "", errors.ErrInvalidCredentials
+	}
+	return userID, nil
+}

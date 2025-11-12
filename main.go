@@ -14,13 +14,15 @@ func main() {
 
 	// Repositórios
 	userInMemoryRepository := repository.NewUserRepositoryInMemory()
+	taskInMemoryRepository := repository.NewTaskRepositoryInMemory()
 
 	// Casos de uso
 	userUseCases := usecase.NewUserUseCase(userInMemoryRepository)
+	taskUseCases := usecase.NewTaskUseCase(taskInMemoryRepository)
 
 	// Handlers
 	userHandlers := handler.NewUserHandler(userUseCases)
-	taskHandlers := handler.NewTaskHandler()
+	taskHandlers := handler.NewTaskHandler(taskUseCases)
 
 	// Multiplexador ou router - Servidor HTTP
 	router := http.NewServeMux()

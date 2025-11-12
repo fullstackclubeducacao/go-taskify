@@ -6,6 +6,10 @@ import (
 	"github.com/google/uuid"
 )
 
+type TaskRepository interface {
+	GetAll(userID string) ([]*Task, error)
+}
+
 // Task é um tipo que representa uma tarefa
 type Task struct {
 	ID          string
